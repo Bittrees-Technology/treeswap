@@ -24,6 +24,7 @@ See the [dependency policy and pins](docs/SUPPLY_CHAIN.md) and [Vercel release a
 - Immutable, direction-separated BIT escrow prototypes with signed quotes, beneficiary binding, price and exposure caps, ordered deadlines, and Foundry tests
 - Product and protocol specification in [`docs/PROTOCOL.md`](docs/PROTOCOL.md)
 - Liquidity operations plan in [`docs/LIQUIDITY_FUNDING.md`](docs/LIQUIDITY_FUNDING.md)
+- Pool funding and the funded both-direction bridge test in [`docs/POOL_FUNDING_AND_BRIDGE_TEST.md`](docs/POOL_FUNDING_AND_BRIDGE_TEST.md)
 - Fail-closed market, proxy, finality, and inventory policy in [`docs/RISK_POLICY.md`](docs/RISK_POLICY.md)
 - Future BIT/WBTC request-sized TWAP/probe signal used only to help price the primary Lightning ↔ BIT bridge, with a separate pool rollout gate in [`docs/BIT_WBTC_MARKET_REFERENCE.md`](docs/BIT_WBTC_MARKET_REFERENCE.md). The pool is not required for bridge development or closed testnet work and can count as only one independently checked market venue after it exists and matures.
 - Secret-free fail-closed monitoring with two-provider finalized gate-state agreement and actual-gate halt evidence in [`docs/MONITORING.md`](docs/MONITORING.md)

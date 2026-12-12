@@ -1,0 +1,29 @@
+{
+  "schema": "treeswap.pool-funding.v1",
+  "environment": "live",
+  "chain": {
+    "id": 1,
+    "rpcUrlEnv": "MAINNET_RPC_URL"
+  },
+  "bit": {
+    "token": "0x57A447E4d5e18A9423408C365963A73F08B9d18C",
+    "vault": "0x0000000000000000000000000000000000000000",
+    "gate": "0x0000000000000000000000000000000000000000",
+    "solver": "0x0000000000000000000000000000000000000000",
+    "amountWei": "100000000000000000000"
+  },
+  "lightning": {
+    "network": "mainnet",
+    "peerPubkey": "020000000000000000000000000000000000000000000000000000000000000000",
+    "peerHost": "127.0.0.1:9735",
+    "localAmountSats": 1000000,
+    "pushAmountSats": 0,
+    "private": true,
+    "feeRateSatPerVbyte": 2
+  },
+  "caps": {
+    "maxSwapBitWei": "10000000000000000000",
+    "maxEpochBitWei": "50000000000000000000",
+    "dailySats": 100000
+  }
+}
