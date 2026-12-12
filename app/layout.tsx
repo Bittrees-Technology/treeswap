@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-const siteUrl = "https://treeswap.vercel.app";
+const siteUrl = "https://treeswap.bittrees.org";
 const title = "TreeSwap | Pay Lightning Invoices with BIT";
 const description =
   "Swap between Bitcoin Lightning and Bittrees BIT through invoice-based intents, or send BIT and Lightning directly from your wallet.";
@@ -79,7 +79,7 @@ const structuredData = {
   operatingSystem: "Web",
   isAccessibleForFree: true,
   license: "https://opensource.org/license/mit",
-  codeRepository: "https://github.com/bobofbuilding/treeswap",
+  codeRepository: "https://github.com/Bittrees-Technology/treeswap",
 };
 
 export default function RootLayout({

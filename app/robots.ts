@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
     },
-    sitemap: "https://treeswap.vercel.app/sitemap.xml",
-    host: "https://treeswap.vercel.app",
+    sitemap: "https://treeswap.bittrees.org/sitemap.xml",
+    host: "https://treeswap.bittrees.org",
   };
 }

@@ -128,14 +128,14 @@
     "@noble/curves": "1.2.0",
     "drizzle-orm": "0.45.2",
     "ethers": "^6.17.0",
-    "next": "16.4.3",
+    "next": "16.5.1",
     "qrcode": "^1.5.4",
-    "react": "19.2.8",
-    "react-dom": "19.2.8",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "siwe": "^3.0.0"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "1.65.0",
+    "@cloudflare/vite-plugin": "1.72.2",
     "@cloudflare/workers-types": "5.20261027.1",
     "@tailwindcss/postcss": "4.2.1",
     "@types/node": "22.19.19",
@@ -143,22 +143,23 @@
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "6.1.0",
-    "@vitejs/plugin-rsc": "0.5.34",
+    "@vitejs/plugin-rsc": "0.5.41",
     "drizzle-kit": "0.31.10",
     "eslint": "9.39.4",
-    "eslint-config-next": "16.3.4",
-    "react-server-dom-webpack": "19.2.8",
+    "eslint-config-next": "16.5.1",
+    "react-server-dom-webpack": "19.3.1",
     "tailwindcss": "4.2.1",
     "typescript": "5.9.3",
-    "vinext": "1.0.0-beta.7",
+    "vinext": "1.4.8",
     "vite": "8.3.5",
-    "wrangler": "4.154.0"
+    "wrangler": "4.173.1"
   },
   "overrides": {
     "miniflare": {
       "sharp": "0.35.5"
     },
-    "undici@^7.0.0": "7.30.1"
+    "undici@^7.0.0": "7.30.1",
+    "ws": "8.23.2"
   },
   "type": "module"
 }
