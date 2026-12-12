@@ -18,10 +18,7 @@
       "docs/PRODUCTION_READINESS.md",
       "https://treeswap.bittrees.org"
     ],
-    "aliases": [
-      "https://treeswap.vercel.app",
-      "https://github.com/bobofbuilding/treeswap"
-    ],
+    "aliases": [],
     "affiliation": "bittrees",
     "approval": "pending",
     "components": [],
