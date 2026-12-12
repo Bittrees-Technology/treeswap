@@ -9,5 +9,16 @@ const response = await fetch("http://127.0.0.1:3000/v1/action", {
   body: input,
 });
 const body = await response.text();
-process.stdout.write(body);
-if (!response.ok) process.exitCode = 1;
+if (process.argv[2] === "--response") {
+  process.stdout.write(JSON.stringify({
+    status: response.status,
+    headers: {
+      "content-type": response.headers.get("content-type"),
+      "cache-control": response.headers.get("cache-control"),
+    },
+    body,
+  }));
+} else {
+  process.stdout.write(body);
+  if (!response.ok) process.exitCode = 1;
+}
