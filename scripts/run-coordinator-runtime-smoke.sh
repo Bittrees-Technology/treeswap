@@ -2,10 +2,10 @@
 set -euo pipefail
 
 project_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-runtime_image="treeswap/coordinator:runtime-recovery"
 
 cd "$project_root"
-docker build --load --file infra/coordinator/Dockerfile --tag "$runtime_image" .
+runtime_image=$(docker build --quiet --load --file infra/coordinator/Dockerfile .)
+[[ "$runtime_image" =~ ^sha256:[0-9a-f]{64}$ ]] || exit 1
 docker run --rm --read-only \
   --tmpfs /tmp:rw,noexec,nosuid,size=64m \
   --mount type=bind,src="$project_root/tests",dst=/app/tests,readonly \

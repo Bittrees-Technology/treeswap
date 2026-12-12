@@ -4,6 +4,8 @@ TreeSwap is a product, protocol, and contract prototype for intent-based swaps b
 
 TreeSwap displays **1 BIT = 100 sats** only as a non-binding product reference. The BIT contract does not enforce that price. Executable Lightning/BIT amounts and fees come from competing short-lived signed solver RFQs and remain inside the user's signed limits. No BIT/WBTC pool exists today, so it contributes zero price evidence; after a separate observation-only rollout, maturity period, liquidity review, and signed release-policy admission, it may contribute at most one request-sized risk signal and never becomes the settlement route or sole price authority.
 
+See the [dependency policy and pins](docs/SUPPLY_CHAIN.md) and [Vercel release and rollback runbook](docs/VERCEL_RELEASE.md).
+
 ## What is included
 
 - Invoice-first preview for paying Lightning invoices with BIT or receiving BIT through a solver invoice

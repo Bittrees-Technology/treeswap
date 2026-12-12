@@ -35,7 +35,6 @@ x-adapter-service: &adapter-service
   build:
     context: ../..
     dockerfile: infra/lightning-adapter/Dockerfile
-  image: treeswap/lightning-adapter:regtest
   restart: unless-stopped
   profiles: [adapter]
   read_only: true
@@ -55,7 +54,6 @@ x-close-collector: &close-collector
   build:
     context: ../..
     dockerfile: infra/lightning-close-collector/Dockerfile
-  image: treeswap/lightning-close-collector:regtest
   profiles: [tools]
   read_only: true
   cap_drop: [ALL]
@@ -465,7 +463,6 @@ services:
     build:
       context: ../..
       dockerfile: infra/coordinator/Dockerfile
-    image: treeswap/coordinator:regtest
     command: ["node", "infra/coordinator/smoke.mjs"]
     profiles: [tools]
     read_only: true
@@ -489,7 +486,6 @@ services:
     build:
       context: ../..
       dockerfile: infra/coordinator/Dockerfile
-    image: treeswap/coordinator:regtest
     command: ["node", "infra/coordinator/invoice-smoke.mjs"]
     profiles: [tools]
     read_only: true
@@ -513,7 +509,6 @@ services:
     build:
       context: ../..
       dockerfile: infra/selected-solver-invoice-material/Dockerfile
-    image: treeswap/selected-solver-invoice-material:regtest
     profiles: [tools]
     read_only: true
     cap_drop: [ALL]
@@ -534,7 +529,6 @@ services:
     build:
       context: ../..
       dockerfile: infra/selected-solver-invoice-material/Dockerfile
-    image: treeswap/selected-solver-invoice-material:regtest
     command: ["node", "infra/selected-solver-invoice-material/service.mjs"]
     profiles: [private-service]
     restart: "no"
@@ -590,7 +584,6 @@ services:
     build:
       context: ../..
       dockerfile: infra/selected-solver-invoice-material/Dockerfile
-    image: treeswap/selected-solver-invoice-material:regtest
     command: ["node", "infra/selected-solver-invoice-material/private-service-smoke.mjs"]
     profiles: [tools]
     read_only: true

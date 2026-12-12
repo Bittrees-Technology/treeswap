@@ -2,6 +2,8 @@
 
 # dependencies
 /node_modules
+/infra/coordinator/runtime/node_modules/
+**/node_modules/
 /.pnp
 .pnp.*
 .yarn/*

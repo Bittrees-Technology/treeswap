@@ -35,7 +35,7 @@ jobs:
           fetch-depth: 0
       - uses: foundry-rs/foundry-toolchain@908c540300062bd5a7e473851cdb4282204cee09 # v1.9.1
         with:
-          version: stable
+          version: v1.7.1
       - run: forge fmt --check
       - run: forge test
 
@@ -75,7 +75,7 @@ jobs:
           cache: npm
       - uses: foundry-rs/foundry-toolchain@908c540300062bd5a7e473851cdb4282204cee09 # v1.9.1
         with:
-          version: stable
+          version: v1.7.1
       - run: npm ci --ignore-scripts
       - run: npm audit --prefix infra/coordinator/runtime --omit=dev --audit-level=moderate
       - run: node --check lib/coordinator-store.mjs

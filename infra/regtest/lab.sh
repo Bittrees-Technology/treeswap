@@ -2450,7 +2450,7 @@ prepare_lightning_close_collectors() {
   fi
   compose run --rm export-alice-close-collector-a-credential >/dev/null
   compose run --rm export-alice-close-collector-b-credential >/dev/null
-  compose --profile tools build lightning-close-collector-a >/dev/null
+  compose --profile tools build lightning-close-collector-a lightning-close-collector-b >/dev/null
 }
 
 observe_lightning_close_collector_quorum() {
@@ -3306,7 +3306,8 @@ smoke_selected_solver_invoice_material_private_service() {
   compose --profile tools run --rm export-selected-solver-invoice-material-provider-credential >/dev/null
   compose --profile tools run --rm export-selected-solver-invoice-material-client-credential >/dev/null
   compose --profile tools run --rm prepare-selected-solver-invoice-material-state >/dev/null
-  compose --profile private-service build selected-solver-invoice-material-service >/dev/null
+  compose --profile private-service --profile tools build selected-solver-invoice-material-service \
+    selected-solver-invoice-material-private-smoke >/dev/null
   compose --profile private-service up -d --force-recreate selected-solver-invoice-material-service >/dev/null
   wait_for_selected_solver_invoice_material_service
 
