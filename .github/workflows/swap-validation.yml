@@ -1,0 +1,82 @@
+name: Swap validation
+
+on:
+  pull_request:
+  schedule:
+    - cron: "17 2 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: swap-validation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  campaign:
+    if: github.event_name == 'pull_request' || vars.TREESWAP_ALLOW_REGTEST == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - run: npm ci --ignore-scripts
+      - name: Happy paths
+        run: node scripts/run-swap-validation-agent.mjs --dry-run --runs 10 --evidence-dir outputs/happy
+      - name: Fault matrix
+        if: success() || failure()
+        run: node scripts/run-swap-validation-agent.mjs --dry-run --fault all --evidence-dir outputs/faults
+      - if: github.event_name == 'schedule'
+        uses: foundry-rs/foundry-toolchain@908c540300062bd5a7e473851cdb4282204cee09 # v1.9.1
+        with:
+          version: v1.7.1
+      - name: Closed regtest
+        if: github.event_name == 'schedule'
+        env:
+          TREESWAP_ALLOW_REGTEST: '1'
+        run: |
+          docker info >/dev/null
+          forge test
+          bash scripts/run-escrow-reorg-smoke.sh
+          bash scripts/run-coordinator-evm-smoke.sh
+          node scripts/run-swap-validation-agent.mjs --environment regtest --runs 10 --evidence-dir outputs/regtest
+      - name: Review results
+        if: always()
+        run: |
+          for campaign in outputs/{happy,faults,regtest}/campaign.json; do
+            if test -f "$campaign"; then
+              jq -r '"### " + .mode + " " + .status + " (" + (.completed | length | tostring) + "/" + (.requested | tostring) + ")"' "$campaign" >> "$GITHUB_STEP_SUMMARY"
+              echo '<details><summary>Run records and replay commands</summary>' >> "$GITHUB_STEP_SUMMARY"
+              echo >> "$GITHUB_STEP_SUMMARY"
+              echo '```json' >> "$GITHUB_STEP_SUMMARY"
+              jq -c . "$campaign" >> "$GITHUB_STEP_SUMMARY"
+              for record in "$(dirname "$campaign")"/{dry-run,local-lnd-anvil}-*.json; do
+                if test -f "$record"; then jq -c . "$record" >> "$GITHUB_STEP_SUMMARY"; fi
+              done
+              echo '```' >> "$GITHUB_STEP_SUMMARY"
+              echo '</details>' >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+
+  regression:
+    needs: campaign
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      issues: write
+    steps:
+      - name: Report a nightly regression once
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="TreeSwap nightly swap validation halted"
+          count=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$title\"" --json number --jq length)
+          if test "$count" = 0; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" \
+              --body "Review the closed campaign before retrying. $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          fi

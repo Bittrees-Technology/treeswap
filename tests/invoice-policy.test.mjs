@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { id } from "ethers";
-import { reserveValidatedPaymentHash, validateFullFillInvoice } from "../lib/invoice-policy.mjs";
+import { reserveValidatedPaymentHash, validateFullFillInvoice, validateRegtestFullFillInvoice } from "../lib/invoice-policy.mjs";
 import { invoiceDigest } from "../lib/lnd-rest-client.mjs";
 import {
   bolt11BytesTag,
@@ -165,4 +165,15 @@ test("does not execute accessors or coerce invoice-policy authority inputs", () 
   assert.throws(() => validate({
     registry: { reservedPaymentHashes: decorated, consumedPaymentHashes: [] },
   }), /fields are not exact/);
+});
+
+test("regtest validation and production full-fill policy reject each other's networks", () => {
+  for (const network of ["mainnet", "regtest", "signet", "testnet"]) {
+    const rawInvoice = invoice({ network });
+    const input = {
+      rawInvoice, now: NOW, policy, registry, request: { ...request, invoiceDigest: invoiceDigest(rawInvoice) },
+    };
+    assert.equal(validateRegtestFullFillInvoice(input).valid, network === "regtest");
+    assert.equal(validateFullFillInvoice(input).valid, network === "mainnet");
+  }
 });

@@ -21,6 +21,9 @@ export async function bindSmokeContractIntent({
   userWallet = Wallet.createRandom(),
   solverWallet = Wallet.createRandom(),
   authorizedAt = settlement.createdAt,
+  amount = "100000000000000000",
+  fee = "1000000000000000",
+  schedule = null,
 }) {
   const lightningToBit = settlement.direction === "lightning-to-bit";
   const domain = {
@@ -33,14 +36,14 @@ export async function bindSmokeContractIntent({
     quoteId,
     user: userWallet.address,
     solver: solverWallet.address,
-    amount: "100000000000000000",
-    fee: "1000000000000000",
+    amount,
+    fee,
     lightningAmountSats: settlement.amountSats,
     paymentHash: settlement.paymentHash,
     invoiceDigest: settlement.invoiceDigest,
-    quoteExpiresAt: authorizedAt + 300,
-    lastSafeClaimAt: authorizedAt + 900,
-    refundAfter: authorizedAt + 1_800,
+    quoteExpiresAt: schedule?.quoteExpiresAt ?? authorizedAt + 300,
+    lastSafeClaimAt: schedule?.lastSafeClaimAt ?? authorizedAt + 900,
+    refundAfter: schedule?.refundAfter ?? authorizedAt + 1_800,
   };
   const message = lightningToBit
     ? { ...common, beneficiary: userWallet.address, nonce: settlement.intentNonce }
