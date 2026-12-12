@@ -4,13 +4,13 @@ import test from "node:test";
 
 const projectRoot = new URL("../", import.meta.url);
 
-async function render() {
+async function render(path = "/") {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
   workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
   const { default: worker } = await import(workerUrl.href);
 
   return worker.fetch(
-    new Request("http://localhost/", {
+    new Request(`http://localhost${path}`, {
       headers: { accept: "text/html" },
     }),
     {
@@ -43,13 +43,34 @@ async function requestWorker(path, init = {}) {
   );
 }
 
-test("server-renders the TreeSwap prototype", async () => {
-  const response = await render();
+test("server-renders the TreeSwap overview", async () => {
+  const response = await render("/");
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
-  assert.match(html, /<title>TreeSwap \| Pay Lightning Invoices with BIT<\/title>/i);
+  assert.match(html, /<title>TreeSwap \| Lightning payments, settled in BIT<\/title>/i);
+  assert.match(html, /Pay Lightning invoices with BIT\./);
+  assert.match(html, /WHAT WORKS TODAY/i);
+  assert.match(html, /Open TreeSwap/);
+  assert.match(html, /Receive Lightning/);
+  assert.match(html, /Can an EVM key become a Lightning wallet\?/);
+  assert.match(html, /Preview build\. Swaps are simulated\./);
+  assert.match(html, /application\/ld\+json/i);
+  assert.match(html, /href="(?:https:\/\/treeswap\.vercel\.app)?\/favicon\.png"/i);
+  assert.match(html, /href="(?:https:\/\/treeswap\.vercel\.app)?\/apple-touch-icon\.png"/i);
+  assert.doesNotMatch(html, /codex-preview|react-loading-skeleton|Your site is taking shape/i);
+});
+
+test("server-renders the TreeSwap product at /app", async () => {
+  const response = await render("/app");
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
+
+  const html = await response.text();
+  assert.match(html, /<title>TreeSwap App \| Swap, pay, and earn<\/title>/i);
+  assert.match(html, /aria-label="Product navigation"/);
+  assert.match(html, /Swaps are simulated\. Sends use your wallet and are real\./);
   assert.match(html, /Swap through an invoice/);
   assert.match(html, />Swap</);
   assert.match(html, />Pay</);
@@ -63,14 +84,10 @@ test("server-renders the TreeSwap prototype", async () => {
   assert.match(html, /One price check only/);
   assert.doesNotMatch(html, /Exact solver quote|signed quotes/);
   assert.match(html, /Swap prototype · Sends use your wallet/);
-  assert.match(html, /Sends use your wallet/);
-  assert.match(html, /Invoice in\. Quote out/i);
-  assert.match(html, /There is no shared public liquidity pool/i);
   assert.match(html, /Escrow harness tested/i);
   assert.match(html, /Swaps simulated/i);
   assert.match(html, />Safety</i);
   assert.doesNotMatch(html, /Four checks block launch|security-section/i);
-  assert.match(html, /application\/ld\+json/i);
   assert.match(html, /href="(?:https:\/\/treeswap\.vercel\.app)?\/favicon\.png"/i);
   assert.match(html, /href="(?:https:\/\/treeswap\.vercel\.app)?\/apple-touch-icon\.png"/i);
   assert.doesNotMatch(html, /codex-preview|react-loading-skeleton|Your site is taking shape/i);
@@ -96,7 +113,8 @@ test("disables accounts before any wallet signature when durable storage is abse
 });
 
 test("keeps swaps non-production and direct sends explicitly wallet-authorized", async () => {
-  const [page, invoiceQr, sendPanel, sendLogic, userAuthorizationWallet, account, authServer, authVerify, layout, manifest, nextConfig, staticHeaders, inputHandling, readme, protocol, threatModel, vault, license] = await Promise.all([
+  const [page, marketing, invoiceQr, sendPanel, sendLogic, userAuthorizationWallet, account, authServer, authVerify, layout, manifest, nextConfig, staticHeaders, inputHandling, readme, protocol, threatModel, vault, license] = await Promise.all([
+    readFile(new URL("../app/app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/components/InvoiceQr.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/components/SendPanel.tsx", import.meta.url), "utf8"),
@@ -127,9 +145,14 @@ test("keeps swaps non-production and direct sends explicitly wallet-authorized",
   assert.match(page, /This screen does not open a wallet, reserve capacity, lock BIT, create an invoice, or move funds/);
   assert.match(page, /Amountless invoices are not supported/);
   assert.match(page, /checksum, signature, expiry/);
-  assert.match(page, /short-lived, all-in prices/i);
+  assert.match(marketing, /short-lived, all-in price/i);
   assert.match(page, /No shared LP pool/i);
   assert.match(page, /No LP deposits/i);
+  assert.match(marketing, /Invoice in\. Quote out/i);
+  assert.match(marketing, /There is no shared public liquidity pool/i);
+  assert.match(marketing, /WHAT WORKS TODAY/i);
+  assert.match(marketing, /Receive Lightning/i);
+  assert.match(marketing, /Can an EVM key become a Lightning wallet\?/i);
   assert.match(page, /No deposit, wallet, or node action occurred/i);
   assert.match(page, /aria-label="TreeSwap tools"[\s\S]*?>\s*Swap\s*<\/button>[\s\S]*?>\s*Pay\s*<\/button>[\s\S]*?>\s*Earn\s*<\/button>/);
   assert.match(page, /aria-label="Swap direction"/);
